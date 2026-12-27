@@ -1,0 +1,87 @@
+<UserControl x:Class="LatencyForge.UI.Controls.CoreHeatmapControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:LatencyForge.UI.Controls">
+    <UserControl.Resources>
+        <ctrl:DpcIntensityToBrushConverter x:Key="DpcIntensityBrush" />
+        <ctrl:DpcIntensityToBorderBrushConverter x:Key="DpcIntensityBorderBrush" />
+    </UserControl.Resources>
+
+    <ItemsControl ItemsSource="{Binding Cores, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Width="142"
+                        MinHeight="68"
+                        Margin="0,0,8,6"
+                        Padding="9,5"
+                        CornerRadius="7"
+                        BorderThickness="1"
+                        Background="{Binding MaxDpcUs, Converter={StaticResource DpcIntensityBrush}}"
+                        BorderBrush="{Binding MaxDpcUs, Converter={StaticResource DpcIntensityBorderBrush}}"
+                        ToolTip="{Binding TooltipText}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding CpuLabel}"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <Border Grid.Column="2"
+                                    Background="#2A000000"
+                                    CornerRadius="3"
+                                    Padding="5,1"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TopologyBadge}"
+                                           FontSize="9.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding DpcDisplay}"
+                                   FontSize="13.5"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,4,0,4"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding RoleBadge}"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding LoadDisplay}"
+                                       FontSize="9.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

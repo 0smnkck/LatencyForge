@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>LatencyForge.Collector</RootNamespace>
+    <AssemblyName>LatencyForge.Collector</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LatencyForge.Core\LatencyForge.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LatencyForge.Tests" />
+    <InternalsVisibleTo Include="LatencyForge.Benchmarks" />
+  </ItemGroup>
+</Project>

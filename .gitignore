@@ -1,0 +1,32 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+TestResults/
+BenchmarkDotNet.Artifacts/
+coverage/
+*.coverage
+*.coveragexml
+
+## Packages / NuGet
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+
+## OS / Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+## LatencyForge runtime artifacts
+*.lfbundle.zip
+*.etl
+*.dmp

@@ -1,0 +1,232 @@
+<UserControl x:Class="LatencyForge.UI.Views.DiagnosticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:LatencyForge.UI.Controls">
+    <UserControl.Resources>
+        <ctrl:FindingSeverityToBrushConverter x:Key="SeverityBrush" />
+        <ctrl:FindingSeverityToTurkishConverter x:Key="SeverityTr" />
+        <ctrl:BoolToStatusBrushConverter x:Key="DeltaBrush" UseWarningForFalse="False" />
+        <ctrl:BoolToVisibilityConverter x:Key="BoolVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Export Toolbar -->
+            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="10,8" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="Teşhis, Kök Neden Analizi ve A/B Oturum Karşılaştırma"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="JSON Dışa Aktar" Command="{Binding ExportJsonCommand}" Margin="0,0,8,0" />
+                        <Button Content="Markdown Dışa Aktar" Command="{Binding ExportMarkdownCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
+                        <Button Content="CSV Dışa Aktar" Command="{Binding ExportCsvCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Saved BlackBox Bundles Loader -->
+            <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="10,8" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Kayıtlı Kara Kutu Raporları:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding SavedBundles}"
+                              SelectedItem="{Binding SelectedSavedBundle}"
+                              DisplayMemberPath="DisplayLabel"
+                              MinWidth="240" />
+                    <Button Grid.Column="4" Content="Raporu Yükle" Command="{Binding LoadSavedBundleCommand}" Style="{StaticResource CompactButtonStyle}" />
+                    <Button Grid.Column="6" Content="Yenile" Command="{Binding RefreshSavedBundlesCommand}" Style="{StaticResource CompactButtonStyle}" />
+                </Grid>
+            </Border>
+
+            <!-- PresentMon Frame-Time Summary Card -->
+            <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="PresentMon Kare Süresi Özeti (Display vs Submitted)" Style="{StaticResource SectionTitleStyle}" Margin="0" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <TextBlock Text="{Binding FrameProcessName}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding FramePresentMode}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <UniformGrid Columns="5" Margin="0,0,0,8">
+                        <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="ORTALAMA FPS" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding AvgFpsDisplay}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource HealthyBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="%1 LOW FPS" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding OnePercentLowDisplay}" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="%0.1 LOW FPS" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding PointOnePercentLowDisplay}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="P99 KARE SÜRESİ" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding P99FrameMsDisplay}" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8">
+                            <StackPanel>
+                                <TextBlock Text="P99.9 KARE SÜRESİ" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding P999FrameMsDisplay}" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <TextBlock Text="{Binding DisplayVsSubmittedDisplay}" Style="{StaticResource MutedLabelStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Root Cause Finding Cards -->
+            <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="Kök Neden Bulguları" Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Text="Şu an aktif bulgu yok. Kayıt başlattıktan veya kayıtlı bir Kara Kutu raporu yükledikten sonra otomatik teşhisler burada görünür."
+                               Visibility="{Binding HasNoFindings, Converter={StaticResource BoolVis}}"
+                               Style="{StaticResource MutedLabelStyle}"
+                               Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Findings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BgElevatedBrush}"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="12"
+                                        Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <Border CornerRadius="4"
+                                                        Padding="6,2"
+                                                        Margin="0,0,8,0"
+                                                        Background="{Binding Severity, Converter={StaticResource SeverityBrush}}">
+                                                    <TextBlock Text="{Binding Severity, Converter={StaticResource SeverityTr}}"
+                                                               FontSize="10.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="#FFFFFF" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <Border Background="#204F8CFF" CornerRadius="4" Padding="6,2" Margin="8,0,0,0">
+                                                    <TextBlock Text="{Binding ConfidenceDisplay}" FontSize="10.5" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding EvidenceSummary}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,4" />
+                                            <TextBlock Text="{Binding RecommendedAction, StringFormat=Öneri: {0}}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1"
+                                                Content="{Binding ActionButtonText}"
+                                                Command="{Binding NavigateCommand}"
+                                                VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- A/B Session Compare -->
+            <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="A/B Oturum Karşılaştırma (Önce vs Sonra)" Style="{StaticResource SectionTitleStyle}" />
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Baz (Baseline) JSON Yükle" Command="{Binding LoadBaselineCommand}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding BaselinePath}" VerticalAlignment="Center" Style="{StaticResource MutedLabelStyle}" Margin="0,0,16,0" />
+                        <Button Content="Aday (Candidate) JSON Yükle" Command="{Binding LoadCandidateCommand}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding CandidatePath}" VerticalAlignment="Center" Style="{StaticResource MutedLabelStyle}" Margin="0,0,16,0" />
+                        <Button Content="Karşılaştır" Command="{Binding CompareSessionsCommand}" Style="{StaticResource AccentButtonStyle}" />
+                    </WrapPanel>
+
+                    <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding DiffVerdict}" FontWeight="Bold" FontSize="13.5" />
+                            <TextBlock Text="{Binding DiffSummary}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid ItemsSource="{Binding MetricDeltas}" MinHeight="140" MaxHeight="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Metrik" Binding="{Binding MetricName}" Width="200" FontWeight="SemiBold" />
+                            <DataGridTextColumn Header="Birim" Binding="{Binding Unit}" Width="70" />
+                            <DataGridTextColumn Header="Baz Değer" Binding="{Binding BaselineValue, StringFormat={}{0:F2}}" Width="110" />
+                            <DataGridTextColumn Header="Aday Değer" Binding="{Binding CandidateValue, StringFormat={}{0:F2}}" Width="110" />
+                            <DataGridTextColumn Header="Fark" Binding="{Binding AbsoluteDelta, StringFormat={}{0:+0.00;-0.00;0.00}}" Width="100" />
+                            <DataGridTextColumn Header="% Fark" Binding="{Binding PercentDelta, StringFormat={}{0:+0.0;-0.0;0.0}%}" Width="95" />
+                            <DataGridTemplateColumn Header="Sonuç" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4"
+                                                Padding="8,2"
+                                                HorizontalAlignment="Left"
+                                                Background="{Binding Improved, Converter={StaticResource DeltaBrush}}">
+                                            <TextBlock FontSize="11" FontWeight="Bold" Foreground="#0F1115">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Geriledi" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Improved}" Value="True">
+                                                                <Setter Property="Text" Value="İyileşti" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

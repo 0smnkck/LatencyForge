@@ -1,0 +1,118 @@
+<UserControl x:Class="LatencyForge.UI.Views.RollbackView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:LatencyForge.UI.Controls">
+    <UserControl.Resources>
+        <ctrl:RollbackStateToBrushConverter x:Key="RollbackBrush" />
+        <ctrl:RollbackStateToTurkishConverter x:Key="RollbackTr" />
+    </UserControl.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Action Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="10,8" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="WAL İşlemsel Yedekleme &amp; Geri Alma Merkezi" FontSize="14.5" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding WalDirectoryDisplay, StringFormat=WAL Dizini: {0}}" Style="{StaticResource MutedLabelStyle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Yenile" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
+                    <Button Content="Tümünü Geri Al"
+                            Command="{Binding RollbackAllCommand}"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Güvenli Mod / WinRE Kurtarma Paketi Oluştur"
+                            Command="{Binding GenerateWinRePackCommand}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Recovery Pack Notice -->
+        <Border Grid.Row="1"
+                Background="{StaticResource BgElevatedBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,8"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Her donanım IRQ/MSI-X ve kayıt defteri değişikliği önce Write-Ahead Log (WAL) olarak diske yazılır. Olası önyükleme sorunlarına karşı tek tıkla WinRE kurtarma paketi (.reg + .ps1 + BitLocker rehberi) üretebilirsiniz."
+                           Style="{StaticResource MutedLabelStyle}"
+                           TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding RecoveryPackStatus}"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource HealthyBrush}"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           MaxWidth="360"
+                           TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <!-- WAL Transactions DataGrid -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="WAL İşlem Geçmişi" Style="{StaticResource SectionTitleStyle}" />
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Transactions}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="İşlem ID" Binding="{Binding TransactionId}" Width="1.1*" MinWidth="95" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Tarih / Saat" Binding="{Binding CreatedAtDisplay}" Width="1.2*" MinWidth="125" />
+                        <DataGridTextColumn Header="Başlık" Binding="{Binding Title}" Width="2.2*" MinWidth="180" />
+                        <DataGridTextColumn Header="Adım" Binding="{Binding OperationCount}" Width="0.5*" MinWidth="50" />
+                        <DataGridTextColumn Header="Etki" Binding="{Binding RebootBadge}" Width="1.0*" MinWidth="95" />
+                        <DataGridTemplateColumn Header="Durum" Width="1.3*" MinWidth="125">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="4"
+                                            Padding="7,2"
+                                            HorizontalAlignment="Left"
+                                            Background="{Binding State, Converter={StaticResource RollbackBrush}}">
+                                        <TextBlock Text="{Binding State, Converter={StaticResource RollbackTr}}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Eylem" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Geri Al"
+                                            Command="{Binding RollbackCommand}"
+                                            Style="{StaticResource CompactButtonStyle}"
+                                            HorizontalAlignment="Left" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

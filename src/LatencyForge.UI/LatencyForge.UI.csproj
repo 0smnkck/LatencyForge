@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>LatencyForge.UI</RootNamespace>
+    <AssemblyName>LatencyForge.UI</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LatencyForge.Core\LatencyForge.Core.csproj" />
+  </ItemGroup>
+</Project>
